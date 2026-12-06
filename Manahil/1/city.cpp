@@ -1,4 +1,4 @@
-// city.cpp - Grid builder, road/node helpers, blocking and connected parts.  Owner: Manahil.
+
 #include "common.h"
 #include <cmath>
 #include <cstdlib>
