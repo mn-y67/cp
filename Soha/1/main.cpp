@@ -1,4 +1,4 @@
-// main.cpp - Day 1 stub.  Owner: Soha.
+
 #include "common.h"
 #include <iostream>
 
