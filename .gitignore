@@ -1,0 +1,8 @@
+// .gitignore
+disaster
+disaster.exe
+src/*.o
+tests/*.exe
+test_faryal
+test_manahil
+test_save.txt
