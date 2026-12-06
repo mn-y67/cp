@@ -69,3 +69,29 @@ int shortestRoute(const City& c, int from, int to, int path[], int& pathLen)
     reverse(path, path + pathLen);
     return dist[to];
 }
+
+// Finds all reachable non-hazard hospitals from start and sorts them nearest first.
+int nearestHospitals(const City& c, int from, int order[], int dist[])
+{
+    if (from < 0 || from >= c.nodeCount || c.nodes[from].hazard)
+        return 0;
+
+    int allDist[max_nodes], prev[max_nodes];
+    dijkstraFrom(c, from, allDist, prev);
+
+    pair<int, int> items[max_nodes];
+    int count = 0;
+    for (int i = 0; i < c.nodeCount; i++)
+    {
+        if (c.nodes[i].hospital && !c.nodes[i].hazard && allDist[i] < inf)
+            items[count++] = make_pair(allDist[i], i);
+    }
+
+    sort(items, items + count);
+    for (int i = 0; i < count; i++)
+    {
+        dist[i] = items[i].first;
+        order[i] = items[i].second;
+    }
+    return count;
+}
