@@ -1,4 +1,4 @@
-// test_faryal.cpp - Day 1 test for Dijkstra shortestRoute on a hand-built City.
+
 #include "common.h"
 #include <iostream>
 
@@ -19,7 +19,7 @@ int main()
     c.nodes[2].name = "B0"; c.nodes[3].name = "B1";
 
     c.roadCount = 4;
-    // A0-A1 (5), A0-B0 (2), A1-B1 (4), B0-B1 (3)
+    
     int pairs[4][4] = { {0,1,5,10}, {0,2,2,10}, {1,3,4,10}, {2,3,3,10} };
     for (int i = 0; i < 4; i++)
     {
@@ -31,7 +31,7 @@ int main()
 
     int path[MAX_NODES], len = 0;
     check(shortestRoute(c, 0, 3, path, len) == 5 && len == 3, "A0 -> B1 via B0 = 5 km");
-    c.roads[1].blocked = true; // block A0-B0
+    c.roads[1].blocked = true; 
     check(shortestRoute(c, 0, 3, path, len) == 9 && len == 3, "blocked road avoided: A0 -> A1 -> B1 = 9 km");
     cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
