@@ -45,3 +45,58 @@ bool roadUsable(const City& c, int roadIndex)
     const Road& r = c.roads[roadIndex];
     return !r.blocked && !c.nodes[r.a].hazard && !c.nodes[r.b].hazard;
 }
+
+// Appends a road between two nodes and updates the lookup table.
+static void addGridRoad(City& c, int a, int b, int len, int cost)
+{
+    int idx = c.roadCount++;
+    c.roads[idx].a = a;
+    c.roads[idx].b = b;
+    c.roads[idx].length = len;
+    c.roads[idx].repairCost = cost;
+    c.roads[idx].blocked = false;
+    c.roadAt[a][b] = idx;
+    c.roadAt[b][a] = idx;
+}
+
+// Places n districts on a grid and links each to its right and lower neighbor
+// with random road lengths (2 to 9 km) and repair costs (10 to 50 in steps of 5).
+void buildGridCity(City& c, int n)
+{
+    resetCity(c);
+    if (n < 4) n = 4;
+    if (n > max_nodes) n = max_nodes;
+
+    c.nodeCount = n;
+    c.cols = static_cast<int>(ceil(sqrt(static_cast<double>(n))));
+    c.rows = (n + c.cols - 1) / c.cols;
+
+    for (int i = 0; i < n; i++)
+    {
+        int r = i / c.cols;
+        int col = i % c.cols;
+        c.nodes[i].row = r;
+        c.nodes[i].col = col;
+        ostringstream oss;
+        oss << static_cast<char>('A' + r) << col;
+        c.nodes[i].name = oss.str();
+    }
+
+    for (int i = 0; i < n; i++)
+    {
+        int r = c.nodes[i].row;
+        int col = c.nodes[i].col;
+        if (col + 1 < c.cols && i + 1 < n)
+        {
+            int len = 2 + rand() % 8;
+            int cost = (2 + rand() % 9) * 5;
+            addGridRoad(c, i, i + 1, len, cost);
+        }
+        if (r + 1 < c.rows && i + c.cols < n)
+        {
+            int len = 2 + rand() % 8;
+            int cost = (2 + rand() % 9) * 5;
+            addGridRoad(c, i, i + c.cols, len, cost);
+        }
+    }
+}
