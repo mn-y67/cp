@@ -100,3 +100,128 @@ void buildGridCity(City& c, int n)
         }
     }
 }
+
+// Labels each usable connected component using an iterative stack-based DFS.
+// Hazard nodes are given -1; returns the total number of separate usable parts.
+int countParts(const City& c, int partOf[])
+{
+    for (int i = 0; i < c.nodeCount; i++)
+        partOf[i] = -1;
+
+    int parts = 0;
+    for (int start = 0; start < c.nodeCount; start++)
+    {
+        if (c.nodes[start].hazard || partOf[start] != -1)
+            continue;
+
+        stack<int> st;
+        st.push(start);
+        partOf[start] = parts;
+
+        while (!st.empty())
+        {
+            int u = st.top();
+            st.pop();
+            for (int v = 0; v < c.nodeCount; v++)
+            {
+                int rIdx = c.roadAt[u][v];
+                if (rIdx != -1 && roadUsable(c, rIdx) && partOf[v] == -1)
+                {
+                    partOf[v] = parts;
+                    st.push(v);
+                }
+            }
+        }
+        parts++;
+    }
+    return parts;
+}
+
+// Returns the index of the first non-hazard hospital, or -1 if none are working.
+int firstWorkingHospital(const City& c)
+{
+    for (int i = 0; i < c.nodeCount; i++)
+        if (c.nodes[i].hospital && !c.nodes[i].hazard)
+            return i;
+    return -1;
+}
+
+// Returns the first node of the largest connected non-hazard component, or -1.
+int largestUsablePartStart(const City& c)
+{
+    int partOf[max_nodes];
+    int parts = countParts(c, partOf);
+    if (parts == 0) return -1;
+
+    int bestSize = -1, bestNode = -1;
+    for (int p = 0; p < parts; p++)
+    {
+        int sz = 0, firstNode = -1;
+        for (int i = 0; i < c.nodeCount; i++)
+        {
+            if (partOf[i] == p)
+            {
+                sz++;
+                if (firstNode == -1) firstNode = i;
+            }
+        }
+        if (sz > bestSize)
+        {
+            bestSize = sz;
+            bestNode = firstNode;
+        }
+    }
+    return bestNode;
+}
+
+// Marks a district as a hazard and returns a summary message.
+string blockNode(City& c, int nodeIdx)
+{
+    if (nodeIdx < 0 || nodeIdx >= c.nodeCount) return "Node not found.";
+    if (c.nodes[nodeIdx].hazard) return "Already blocked.";
+
+    c.nodes[nodeIdx].hazard = true;
+    int deg = 0;
+    for (int v = 0; v < c.nodeCount; v++)
+        if (c.roadAt[nodeIdx][v] != -1) deg++;
+
+    ostringstream msg;
+    msg << c.nodes[nodeIdx].name << " is now a hazard. Its " << deg << " road(s) are unusable.";
+    if (c.nodes[nodeIdx].hospital) msg << "\nCritical: hospital lost at " << c.nodes[nodeIdx].name << ".";
+    if (c.nodes[nodeIdx].station)  msg << "\nCritical: station lost at " << c.nodes[nodeIdx].name << ".";
+    return msg.str();
+}
+
+// Removes the hazard flag from a district so it can be used again.
+string clearNode(City& c, int nodeIdx)
+{
+    if (nodeIdx < 0 || nodeIdx >= c.nodeCount) return "Node not found.";
+    if (!c.nodes[nodeIdx].hazard) return "Already open.";
+
+    c.nodes[nodeIdx].hazard = false;
+    return c.nodes[nodeIdx].name + " is cleared and usable again.";
+}
+
+// Marks the road between two adjacent districts as blocked.
+string blockRoad(City& c, int u, int v)
+{
+    if (u < 0 || v < 0 || u >= c.nodeCount || v >= c.nodeCount) return "Node not found.";
+    int rIdx = c.roadAt[u][v];
+    if (rIdx == -1) return "No road between " + c.nodes[u].name + " and " + c.nodes[v].name + ".";
+    if (c.roads[rIdx].blocked) return "Already blocked.";
+
+    c.roads[rIdx].blocked = true;
+    return "Road " + c.nodes[u].name + " - " + c.nodes[v].name + " is now blocked.";
+}
+
+// Reopens a blocked road between two adjacent districts.
+string reopenRoad(City& c, int u, int v)
+{
+    if (u < 0 || v < 0 || u >= c.nodeCount || v >= c.nodeCount) return "Node not found.";
+    int rIdx = c.roadAt[u][v];
+    if (rIdx == -1) return "No road between " + c.nodes[u].name + " and " + c.nodes[v].name + ".";
+    if (!c.roads[rIdx].blocked) return "Already open.";
+
+    c.roads[rIdx].blocked = false;
+    return "Road " + c.nodes[u].name + " - " + c.nodes[v].name + " is now open.";
+}
