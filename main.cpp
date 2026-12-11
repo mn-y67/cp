@@ -1,4 +1,4 @@
-// Startup menu with default city loading, manual creation, and file loading.
+// Program entry point: loads or builds a city, shows analysis, and runs the menu.
 #include "common.h"
 #include <iostream>
 #include <cstdlib>
@@ -22,24 +22,32 @@ int main()
         if (!readInt("Enter choice: ", 0, 3, choice) || choice == 0)
             return 0;
 
-        bool loaded = false;
+        bool ready = false;
         if (choice == 1)
         {
-            loaded = loadCity(c, "data/default_city.txt");
-            if (!loaded) cout << "Could not load file.\n";
+            ready = loadCity(c, "data/default_city.txt");
+            if (!ready) cout << "Could not load file.\n";
         }
         else if (choice == 2)
-            loaded = buildCityManually(c);
+        {
+            ready = buildCityManually(c);
+        }
         else if (choice == 3)
         {
             string fname;
             if (readStringLine("Load filename: ", fname))
             {
-                loaded = loadCity(c, fname);
-                if (!loaded) cout << "Could not load file.\n";
+                ready = loadCity(c, fname);
+                if (!ready) cout << "Could not load file.\n";
             }
         }
-        if (loaded)
+
+        if (ready)
+        {
             printMap(c);
+            printPrimAnalysis(c);
+            runMainMenu(c);
+            return 0;
+        }
     }
 }
