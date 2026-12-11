@@ -42,9 +42,7 @@ static int primStartNode(const City& c)
 {
     int start = firstWorkingHospital(c);
     if (start != -1) return start;
-    for (int i = 0; i < c.nodeCount; i++)
-        if (!c.nodes[i].hazard) return i;
-    return -1;
+    return largestUsablePartStart(c);
 }
 
 // Rebuilds the cheapest network using only usable roads and marks reachable nodes.
